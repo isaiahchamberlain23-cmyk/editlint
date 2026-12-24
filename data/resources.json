@@ -1,0 +1,99 @@
+{
+  "_comment": [
+    "Shipped defaults. This file claims that NOTHING third-party is installed,",
+    "and that is deliberate: the repository and the wheel vendor none of the",
+    "sources data. One of them (Rule Set 1, via CRISPOR) restricts commercial",
+    "use, so redistributing it here or on PyPI is not ours to do.",
+    "",
+    "Obtain the tables with scripts/fetch_tables.py, which prints each licence,",
+    "refuses to run without --accept-licenses, and records the URL, upstream",
+    "checksum and timestamp inside each table file.",
+    "",
+    "A claim is not evidence either way: resources.py re-verifies row counts,",
+    "key shapes, value ranges and SHA256 on every load, and demotes anything",
+    "that fails to exactly the state of a file that was never there.",
+    "",
+    "data/resources.local.json overlays this with what THIS checkout fetched."
+  ],
+  "resources": {
+    "table:cfd@doench2016": {
+      "installed": false
+    },
+    "table:mit@hsu2013": {
+      "installed": false
+    },
+    "table:ontarget@doench2014": {
+      "installed": false
+    },
+    "table:mh_pattern@bae2014": {
+      "installed": false
+    },
+    "db:genome@GRCh38": {
+      "installed": false
+    },
+    "db:genes@gencode": {
+      "installed": false
+    },
+    "db:centromere@GRCh38": {
+      "installed": false
+    },
+    "db:atac@cell-line": {
+      "installed": false
+    },
+    "db:karyotype@cellosaurus": {
+      "installed": false
+    },
+    "db:essential@depmap": {
+      "installed": false
+    },
+    "assumption:watchlist": {
+      "installed": true
+    },
+    "assumption:rates": {
+      "installed": true
+    }
+  },
+  "assumptions": {
+    "gc_window": [
+      30,
+      80
+    ],
+    "homopolymer_max": 4,
+    "seed_len": 12,
+    "array_repeat_max": 11,
+    "shared_locus_bp": 100,
+    "oof_floor": 50,
+    "allow_extrapolated_scores": false,
+    "_allow_extrapolated_scores_note": "CFD, MIT and Rule Set 1 were measured on SpCas9 with an NGG PAM and a 20-nt spacer. Set this true to compute them for a different protein that shares that grammar. It does NOT enable them for a different PAM, a different geometry, or a PAM-free system such as TIGR-Tas, where the position weights index nothing.",
+    "rates": {
+      "per_pair_rearrangement": null,
+      "_note": "Leave null. The engine then reports exact break-pair counts and refuses to convert them into an expected rearrangement frequency. Set it only to a number you are prepared to defend in a methods section."
+    },
+    "watchlist": [
+      "TP53",
+      "MYC",
+      "BCL2",
+      "BCL6",
+      "CDKN2A",
+      "RB1",
+      "PTEN",
+      "APC",
+      "NF1",
+      "BRCA1",
+      "BRCA2",
+      "EGFR",
+      "KRAS",
+      "NRAS",
+      "ABL1",
+      "KMT2A",
+      "LMO2",
+      "CCND1",
+      "MECOM",
+      "TET2",
+      "ASXL1",
+      "STAG2",
+      "NOTCH1",
+      "PIM1"
+    ]
+  }
+}

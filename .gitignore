@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# Fetched third-party data. NONE of this is vendored: see data/tables/README.md.
+# One source (Rule Set 1, via CRISPOR) restricts commercial use, so this
+# repository redistributes no coefficient values. Rebuild with:
+#   python scripts/fetch_tables.py --accept-licenses
+# ---------------------------------------------------------------------------
+data/tables/*.json
+data/tracks/*.json
+data/resources.local.json
+
+# Larger fetched artefacts
+data/tracks/atac/
+data/tracks/cnv/
+data/genome/
+*.fa
+*.fa.gz
+*.2bit
+*.gtf
+*.gtf.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

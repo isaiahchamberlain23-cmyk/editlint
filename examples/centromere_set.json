@@ -1,0 +1,61 @@
+{
+  "name": "centromere geometry demonstration",
+  "notes": [
+    "Exercises the checks unlocked by db:centromere@GRCh38. Spacers are",
+    "illustrative; the coordinates are what matter here.",
+    "",
+    "c1 and c2 sit on opposite arms of chr17, whose centromere spans",
+    "22,700,001-27,400,000 in GRCh38. Two nuclease cuts flanking a",
+    "centromere are the one proximity case where distance is beside the",
+    "point: the deletion product has no kinetochore.",
+    "",
+    "c3 targets inside the chr21 centromere and c4 the acrocentric p-arm",
+    "of chr14. Both are regions where a 'unique' guide is usually an",
+    "artefact of an incomplete reference rather than a real target.",
+    "",
+    "Run with nothing installed and all four of these report n/a instead."
+  ],
+  "genome": "GRCh38",
+  "cell_line": "K562",
+  "delivery": "rnp",
+  "policy": "cell-line-ko",
+  "concurrent": true,
+  "guides": [
+    {
+      "id": "c1",
+      "gene": "chr17 p-arm target",
+      "spacer": "GACCTAGCAGTTCAGCATGA",
+      "pam": "AGG",
+      "editor": "SpCas9",
+      "site": "chr17:19999983:+",
+      "intent": "knockout"
+    },
+    {
+      "id": "c2",
+      "gene": "chr17 q-arm target",
+      "spacer": "ACTGCAGTCAGGTCAGCTAG",
+      "pam": "GGG",
+      "editor": "SpCas9",
+      "site": "chr17:29999983:+",
+      "intent": "knockout"
+    },
+    {
+      "id": "c3",
+      "gene": "chr21 centromeric target",
+      "spacer": "CAGTCCAGTAGCTGACATCA",
+      "pam": "TGG",
+      "editor": "SpCas9",
+      "site": "chr21:11499983:+",
+      "intent": "knockout"
+    },
+    {
+      "id": "c4",
+      "gene": "chr14 p-arm target",
+      "spacer": "TGACCAGTCATCGACTGAAC",
+      "pam": "CGG",
+      "editor": "SpCas9",
+      "site": "chr14:15999983:+",
+      "intent": "knockout"
+    }
+  ]
+}

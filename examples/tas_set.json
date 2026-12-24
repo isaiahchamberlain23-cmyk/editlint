@@ -1,0 +1,74 @@
+{
+  "name": "beta-globin + BCL11A enhancer, 3-guide TIGR-Tas set",
+  "notes": [
+    "A TIGR-Tas design on the locus where PAM-independence actually earns",
+    "its keep: the beta-globin cluster is a place where useful target sites",
+    "are not always next to an NGG.",
+    "",
+    "tigRNA sequences are ILLUSTRATIVE, not the real sequence at these",
+    "coordinates. Each is 36 nt, the length reported for a processed tigRNA,",
+    "but the tandem-spacer substructure is not represented - the linter says",
+    "so per guide rather than pretending otherwise.",
+    "",
+    "Cut sites are given explicitly. TIGR-Tas cleavage leaves 8-nt 3'",
+    "overhangs, so the break is a short range and the offset from the guide",
+    "is not established; the linter asks for cut_site rather than inventing",
+    "an offset. The coordinates are approximately real so the distance",
+    "arithmetic is meaningful.",
+    "",
+    "The off-target rows are CONSTRUCTED, not predicted. No validated",
+    "off-target predictor has been published for TIGR-Tas, and these tigRNAs",
+    "are illustrative anyway, so no row here could be a genuine prediction.",
+    "What they are is a realistic Cas-OFFinder-shaped input, placed at real",
+    "positions in real genes so that each cross-guide check has something to",
+    "work on: a hit in a protected locus, a locus shared by two guides, an",
+    "off-target within deletion range of another guide's target, and one row",
+    "above the cell-line-ko mismatch ceiling that only the therapeutic policy",
+    "counts. Gene labels are deliberately omitted so the linter annotates",
+    "them from GENCODE and marks them as derived rather than supplied.",
+    "",
+    "s2 has no offtargets key at all, which is not the same as an empty list:",
+    "the burden check reports that it could not run for that guide."
+  ],
+  "genome": "GRCh38",
+  "cell_line": "HUDEP-2",
+  "delivery": "plasmid-array",
+  "policy": "cell-line-ko",
+  "concurrent": true,
+  "guides": [
+    {
+      "id": "s1",
+      "gene": "HBB",
+      "spacer": "GACCTAGCAGTTCAGCATGAAGGCCATTAGCGTTGA",
+      "editor": "TasR",
+      "cut_site": "chr11:5227000",
+      "intent": "knockout",
+      "offtargets": [
+        { "site": "chr11:33862400:-", "mismatches": 2 },
+        { "site": "chr2:60450000:+", "mismatches": 3 },
+        { "site": "chr8:127000000:+", "mismatches": 3 }
+      ]
+    },
+    {
+      "id": "s2",
+      "gene": "HBE1",
+      "spacer": "GGCCGCCGGAGCCGCCGGCATCAGTTACCGGATCAG",
+      "editor": "TasR",
+      "cut_site": "chr11:5268517",
+      "intent": "knockout"
+    },
+    {
+      "id": "s3",
+      "gene": "BCL11A +58 enhancer",
+      "spacer": "CAGTCCAGTAGCTGACATCATTGACCAGTCATCGAC",
+      "editor": "TasR",
+      "cut_site": "chr2:60495000",
+      "intent": "enhancer",
+      "offtargets": [
+        { "site": "chr8:127000040:-", "mismatches": 3 },
+        { "site": "chr11:5260000:+", "mismatches": 3 },
+        { "site": "chr19:12885500:+", "mismatches": 4 }
+      ]
+    }
+  ]
+}

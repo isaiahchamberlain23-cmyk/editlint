@@ -1,0 +1,64 @@
+{
+  "name": "beta-globin locus + BCL11A enhancer, 4-guide pilot",
+  "notes": [
+    "Spacer sequences here are ILLUSTRATIVE, not the real sequence at these",
+    "coordinates. They are chosen to exercise specific checks. The",
+    "coordinates are approximately real so that the distance arithmetic is",
+    "meaningful: HBB and HBE1 sit about 41 kb apart in the beta-globin",
+    "cluster on chr11, which is exactly the geometry that makes multiplex",
+    "editing of this locus risky."
+  ],
+  "genome": "GRCh38",
+  "cell_line": "HEK293",
+  "delivery": "lentiviral",
+  "policy": "cell-line-ko",
+  "concurrent": true,
+  "guides": [
+    {
+      "id": "g1",
+      "gene": "HBB",
+      "spacer": "GACCTAGCAGTTCAGCATGA",
+      "pam": "AGG",
+      "editor": "SpCas9",
+      "site": "chr11:5226983:+",
+      "intent": "knockout",
+      "context": "ACGTTCAGGCATCAGTTACCGGATCAGCTAGACCTAGCAGTTCAGCATGAAGGCCTTAGCAGTTGACCATGGCAACTTGACCA",
+      "offtargets": [
+        { "site": "chr17:7676154:-", "mismatches": 3, "gene": "TP53", "region": "intron 2",
+          "sequence": "GTCCTAGCGGTTCAACATGA", "pam": "AGG" },
+        { "site": "chr11:5268600:+", "mismatches": 3, "region": "intergenic",
+          "sequence": "GAACTAGCAGCTCAGCACGA", "pam": "TGG" },
+        { "site": "chr8:128100000:+", "mismatches": 3, "region": "intergenic",
+          "sequence": "TACCTCGCAGTTCAGCATGT", "pam": "CGG" }
+      ]
+    },
+    {
+      "id": "g2",
+      "gene": "HBE1",
+      "spacer": "GGCCGCCGGAGCCGCCGGCA",
+      "pam": "TGG",
+      "editor": "SpCas9",
+      "site": "chr11:5268500:+",
+      "intent": "knockout"
+    },
+    {
+      "id": "g3",
+      "gene": "BCL11A enhancer",
+      "spacer": "GAATTTTCAGCCTGACAGTA",
+      "pam": "CGG",
+      "editor": "SpCas9",
+      "site": "chr2:60494983:+",
+      "intent": "enhancer",
+      "offtargets": []
+    },
+    {
+      "id": "g4",
+      "gene": "AAVS1",
+      "spacer": "ACTGCAGTCAGGTCAGCTAG",
+      "pam": "GGG",
+      "editor": "SpCas9",
+      "site": "chr19:55115383:+",
+      "intent": "tag"
+    }
+  ]
+}

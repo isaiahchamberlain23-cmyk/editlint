@@ -1,0 +1,101 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "editlint"
+version = "0.1.0"
+description = "Deterministic pre-flight checks for multiplex genome-editing guide sets, exposed over MCP"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+
+# Add an email here if you want a contact shown on the PyPI project page.
+authors = [{ name = "Isaiah Chamberlain" }]
+
+keywords = [
+    "crispr", "genome-editing", "multiplex", "guide-rna", "bioinformatics",
+    "mcp", "model-context-protocol", "linter", "off-target", "gRNA",
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Typing :: Typed",
+]
+
+# NO required dependencies. The engine is stdlib-only on purpose: the
+# arithmetic should be auditable without a dependency tree, and that claim
+# should hold for the default install rather than only for the source tree.
+#
+# `mcp` is an extra because it is needed by server.py alone, and it is not a
+# small ask: it pulls in ~30 transitive packages including a full web stack
+# (starlette, uvicorn, httpx, cryptography, PyJWT). Somebody who wants the CLI
+# in CI should not inherit that attack surface. `editlint`, `editlint.engine`
+# and the CLI all import cleanly with mcp absent; only `editlint.server` needs
+# it, and it says so.
+dependencies = []
+
+[project.optional-dependencies]
+# Upper-bounded at 2.0: mcp 2.x renamed FastMCP to MCPServer and changed the
+# surrounding API. server.py is written against v1, and an unpinned `mcp>=1.2`
+# resolves to 2.x, which installs a package whose CLI works and whose MCP
+# server raises ModuleNotFoundError on import. Migrating is a small change —
+# one import, one constructor, six decorators — but it is a change, not a
+# packaging fix, so it is not bundled into the first release.
+mcp = ["mcp>=1.2,<2"]
+yaml = ["pyyaml>=6"]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/isaiahchamberlain23-cmyk/editlint"
+Repository = "https://github.com/isaiahchamberlain23-cmyk/editlint"
+Issues = "https://github.com/isaiahchamberlain23-cmyk/editlint/issues"
+
+[project.scripts]
+editlint = "editlint.__main__:main"
+editlint-mcp = "editlint.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/editlint"]
+
+# The wheel carries the declared manifest and the install instructions, and no
+# coefficient values at all.
+#
+# This is the same rule the repository follows, for a stronger reason: PyPI is
+# broader redistribution than a git remote. The Rule Set 1 weights reach us via
+# a source whose licence restricts commercial use, and the tool's own position
+# is that commercial users should take those values from the paper. Shipping
+# them to every `pip install` would contradict that outright.
+#
+# So a fresh install runs the 26 checks that are pure arithmetic, and reports
+# the table-backed ones as n/a naming the resource — which is exactly what the
+# provenance gate is for. `editlint resources` prints how to obtain each one.
+[tool.hatch.build.targets.wheel.force-include]
+"data/resources.json" = "editlint/_data/resources.json"
+"data/tables/README.md" = "editlint/_data/tables/README.md"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/examples",
+    "/skills",
+    "/scripts",
+    "/data/resources.json",
+    "/data/tables/README.md",
+    "/README.md",
+    "/LICENSE",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
