@@ -17,8 +17,8 @@ from pathlib import Path
 
 from . import engine
 from .registry import all_checks, get as get_check
-from .render import (render as render_report, render_check, render_plan,
-                     render_resources)
+from .render import (MAX_FINDINGS, render as render_report, render_check,
+                     render_plan, render_resources)
 from .resources import Registry
 
 
@@ -56,6 +56,10 @@ def main(argv: list[str] | None = None) -> int:
         q.add_argument("--glyphs", choices=("unicode", "ascii"), default=None)
         q.add_argument("--json", action="store_true")
         q.add_argument("--no-low", action="store_true")
+        q.add_argument("--max-findings", type=int, default=None, metavar="N",
+                       help=f"cap findings shown (default {MAX_FINDINGS} for "
+                            "the text report, no cap for --json; 0 removes "
+                            "the cap entirely)")
 
     q = sub.add_parser("explain")
     q.add_argument("check")
@@ -98,14 +102,18 @@ def main(argv: list[str] | None = None) -> int:
               else json.dumps(plan.to_dict(), indent=2))
         return 0
 
+    # Unset means "cap the text report for readability, leave --json alone":
+    # a redirect to a file is not a context window. An explicit 0 lifts both.
+    cap = MAX_FINDINGS if a.max_findings is None else (a.max_findings or None)
     if a.json:
-        print(json.dumps(report.to_dict(), indent=2))
+        print(json.dumps(report.to_dict(a.max_findings or None), indent=2))
     else:
         print(render_report(
             report, reg, width=a.width,
             glyphs=a.glyphs or ("unicode" if unicode_ok else "ascii"),
             show_low=not a.no_low,
             plan=plan if plan.n_stages > 1 else None,
+            max_findings=cap,
         ))
     return 1 if report.blocking else 0
 

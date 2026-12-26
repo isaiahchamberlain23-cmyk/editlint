@@ -306,6 +306,11 @@ python -m editlint checks
 `--glyphs ascii` for terminals that mangle the severity glyphs. Exit code is 1
 when there are blocking findings, so it drops into CI.
 
+The text report shows at most 200 findings and states how many it withheld;
+`--max-findings N` changes the limit and `--max-findings 0` removes it. The
+counts in `OVERALL` always describe every finding, capped or not. `--json` is
+uncapped by default, because a redirect to a file is not a context window.
+
 ## Platforms
 
 The split is the same one the whole design rests on. **Interaction checks work
@@ -423,7 +428,7 @@ should be auditable without a dependency tree.
 
 ## Status
 
-Twenty-nine of the 32 checks run, with 178 tests across six modules. Three
+Twenty-nine of the 32 checks run, with 186 tests across seven modules. Three
 remain gated on resources that are large or cell-line-specific: chromatin
 accessibility (CTX001), locus copy number (CTX002) and co-essentiality
 (SET004). They report n/a naming the resource they need, which is the intended
@@ -447,7 +452,7 @@ Three known gaps in the packaging, stated here rather than discovered later:
   not calibrated.
 
 The scoring code is original, written from the published method descriptions
-and cited per function. Three classes of bug get specific attention in the
+and cited per function. Four classes of bug get specific attention in the
 tests, all chosen because they fail *silently* — the output stays plausible:
 
 - `tests/test_tables.py` pins CFD against exact table entries and asserts its
@@ -459,6 +464,15 @@ tests, all chosen because they fail *silently* — the output stays plausible:
   alignment, and the long-gene overlap case. It also pins the read-through
   problem described below, which the test suite caught only because the
   assertion was written against real gene names rather than a count.
+- `tests/test_capping.py` pins the report cap. A set of n guides yields O(n²)
+  pairwise findings: 300 guides produced 90,027 of them, a 44.5 MB text
+  report and a 69 MB JSON one, which is reachable by a tiling screen rather
+  than only by abuse. The tests assert that `OVERALL` still counts findings
+  the reader cannot see, that the shortfall is stated, that severity decides
+  what survives, and that capping `not_checked` keeps every distinct check
+  represented — 1,802 of those entries at 300 guides cover only 8 checks, so
+  a plain slice could hide six of them. A cap that quietly shrank the totals
+  would make "no blocking issues" mean "none that fit".
 
 That last one is worth recording. A GENCODE gene record spans the union of all
 its transcripts, so a read-through transcript inflates it enormously: HBG2's

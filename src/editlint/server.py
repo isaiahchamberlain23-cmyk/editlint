@@ -35,8 +35,8 @@ from . import engine
 from .alternatives import render as render_candidates, scan
 from .model import Site, Tier
 from .registry import all_checks, get as get_check
-from .render import (render as render_report, render_check, render_plan,
-                     render_resources)
+from .render import (MAX_FINDINGS, render as render_report, render_check,
+                     render_plan, render_resources)
 from .resources import Registry
 
 INSTRUCTIONS = """
@@ -119,10 +119,14 @@ def lint_edit_set(
 
     text = render_report(report, reg, width=width, show_low=include_low,
                          plan=plan if plan.n_stages > 1 else None)
+    # The JSON paths need the same cap as the text one. Without it, a `detail`
+    # of "json" or "both" hands back every finding - the 45 MB case this cap
+    # exists to prevent, reachable by setting one argument.
     if detail == "json":
-        return json.dumps(report.to_dict(), indent=2)
+        return json.dumps(report.to_dict(MAX_FINDINGS), indent=2)
     if detail == "both":
-        return text + "\n\n--- structured ---\n" + json.dumps(report.to_dict())
+        return text + "\n\n--- structured ---\n" + json.dumps(
+            report.to_dict(MAX_FINDINGS))
     return text
 
 

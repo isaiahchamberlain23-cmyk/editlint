@@ -18,7 +18,7 @@ from __future__ import annotations
 import textwrap
 from typing import Iterable, Optional
 
-from .model import Finding, LintReport, Tier, pluralise
+from .model import TIER_RANK, Finding, LintReport, Tier, pluralise
 from .registry import BY_ID
 from .resources import Registry
 from .staging import StagingPlan
@@ -39,6 +39,15 @@ GLYPH_ASCII = {
 TIER_WORD = {Tier.HIGH: "HIGH", Tier.MED: "MED", Tier.LOW: "LOW",
              Tier.OK: "OK", Tier.NA: "n/a"}
 
+# A set of n guides yields O(n^2) pairwise findings. Measured, with guides
+# packed into one locus: 25 guides give 628 findings and a 0.27 MB report, 100
+# give 10,012 and 4.65 MB, 300 give 90,027 and 44.9 MB. Tiling screens really
+# do use hundreds of guides, so this is reachable by ordinary use and not only
+# by abuse, and over MCP a 45 MB string displaces the very conversation it was
+# meant to inform. Past a few hundred findings the report has stopped being
+# readable anyway, so the cap costs the reader nothing they would have used.
+MAX_FINDINGS = 200
+
 
 def _wrap(text: str, width: int, indent: str) -> list[str]:
     return textwrap.wrap(text, width=width, initial_indent=indent,
@@ -50,9 +59,24 @@ def _headline(text: str, width: int) -> list[str]:
     return textwrap.wrap(text, width=width, subsequent_indent="   ") or [text]
 
 
+def _cap(items: list[Finding],
+         budget: Optional[int]) -> tuple[list[Finding], int]:
+    """Keep the `budget` most severe findings. Returns (kept, dropped).
+
+    The sort is by tier alone and `sorted` is stable, so findings keep the
+    order the engine emitted them in within a tier, and a HIGH is never
+    dropped in favour of a LOW that happened to be generated first.
+    """
+    if budget is None or len(items) <= budget:
+        return items, 0
+    ordered = sorted(items, key=lambda f: TIER_RANK[f.tier])
+    return ordered[:budget], len(items) - budget
+
+
 def render(report: LintReport, registry: Optional[Registry] = None,
            width: int = 68, glyphs: str = "unicode",
-           show_low: bool = True, plan: Optional[StagingPlan] = None) -> str:
+           show_low: bool = True, plan: Optional[StagingPlan] = None,
+           max_findings: Optional[int] = MAX_FINDINGS) -> str:
     g = GLYPH_ASCII if glyphs == "ascii" else GLYPH_UNICODE
     es = report.edit_set
     lines: list[str] = []
@@ -81,6 +105,12 @@ def render(report: LintReport, registry: Optional[Registry] = None,
     compact = [f for f in report.findings if f.tier in tiers and f.compact]
     clean = [f for f in report.findings if f.tier is Tier.OK]
 
+    # Detailed blocks get first call on the budget: they are the findings that
+    # carry facts and a recommendation. Whatever is left goes to the one-liners.
+    blocks, dropped_blocks = _cap(blocks, max_findings)
+    left = None if max_findings is None else max(0, max_findings - len(blocks))
+    brief, dropped_brief = _cap(compact + clean, left)
+
     for f in blocks:
         lines.append("")
         lines += _headline(f"{g[f.tier]} {TIER_WORD[f.tier]} — {f.headline}", width)
@@ -89,10 +119,23 @@ def render(report: LintReport, registry: Optional[Registry] = None,
         if f.action:
             lines += _wrap(f"→ {f.action}", width, "   ")
 
-    if compact or clean:
+    if brief:
         lines.append("")
-    for f in compact + clean:
+    for f in brief:
         lines += _headline(f"{g[f.tier]} {f.headline}", width)
+
+    # Constraint 4 at the top of this file: truncating in silence would make
+    # "no flag above" a lie, which is the one thing this renderer must not do.
+    # The engine computes OVERALL over every finding, so the counts stay true;
+    # only the detail is withheld.
+    dropped = dropped_blocks + dropped_brief
+    if dropped:
+        lines.append("")
+        lines += _wrap(
+            f"+ {dropped:,} further findings not shown - the report is capped "
+            f"at {max_findings:,}. The counts in OVERALL below include them; "
+            f"only their detail is withheld. Lint a smaller set, or raise "
+            f"max_findings, to read them.", width, "")
 
     # ---- staging plan ---------------------------------------------------
     if plan is not None and plan.n_stages > 1:

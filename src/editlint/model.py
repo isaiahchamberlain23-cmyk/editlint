@@ -297,7 +297,39 @@ class LintReport:
     def by_tier(self, tier: Tier) -> list[Finding]:
         return [f for f in self.findings if f.tier is tier]
 
-    def to_dict(self) -> dict[str, Any]:
+    @staticmethod
+    def _representative(items: list[Finding],
+                        budget: Optional[int]) -> list[Finding]:
+        """Cap `items` while keeping every distinct check represented.
+
+        not_checked is the load-bearing half of this report: it is what stops
+        "no flag" being read as "safe". Its entries are highly redundant - at
+        300 guides there are 1,802 of them covering only 8 distinct checks -
+        so a plain slice could keep 200 copies of two checks and silently
+        drop the other six, which would misreport what was examined. Take one
+        entry per (check, blocker) first, then fill the rest of the budget.
+        """
+        if budget is None or len(items) <= budget:
+            return items
+        seen: set[tuple] = set()
+        first: list[Finding] = []
+        rest: list[Finding] = []
+        for f in items:
+            key = (f.check, f.blocked_on)
+            (rest if key in seen else first).append(f)
+            seen.add(key)
+        return (first + rest)[:budget]
+
+    def to_dict(self, max_findings: Optional[int] = None) -> dict[str, Any]:
+        """Structured form of the report.
+
+        `max_findings` caps the `findings` list, keeping the most severe, and
+        records the shortfall in `findings_omitted`. It defaults to no cap,
+        because a CLI dump goes to a file and a file can be as large as it
+        likes; the MCP server passes one, because there the JSON lands in a
+        context window. `counts`, `verdict` and `blocking` are computed by the
+        engine over every finding and so always describe the full set.
+        """
         def fin(f: Finding) -> dict[str, Any]:
             d = {
                 "check": f.check,
@@ -315,6 +347,13 @@ class LintReport:
                 d["detail"] = f.detail
             return d
 
+        shown = self.findings
+        if max_findings is not None and len(shown) > max_findings:
+            shown = sorted(shown, key=lambda f: TIER_RANK[f.tier])[:max_findings]
+        # not_checked is linear in guide count rather than quadratic, but at
+        # 300 guides it was still 627 KB and dominated the capped document.
+        shown_na = self._representative(self.unavailable, max_findings)
+
         return {
             "set": {
                 "name": self.edit_set.name,
@@ -329,8 +368,10 @@ class LintReport:
             "verdict": self.verdict,
             "blocking": self.blocking,
             "counts": self.counts,
-            "findings": [fin(f) for f in self.findings],
-            "not_checked": [fin(f) for f in self.unavailable],
+            "findings": [fin(f) for f in shown],
+            "findings_omitted": len(self.findings) - len(shown),
+            "not_checked": [fin(f) for f in shown_na],
+            "not_checked_omitted": len(self.unavailable) - len(shown_na),
             "checks_run": self.ran_checks,
         }
 

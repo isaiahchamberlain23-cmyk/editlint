@@ -141,9 +141,14 @@ def scan(locus: str, editor_name: str = "SpCas9",
         notes.append("some spacers occur more than once in the supplied locus; "
                      "uniqueness across the whole genome is a separate question "
                      "that needs db:genome@GRCh38")
+    # scan() never scores on-target efficiency: it does not call the scoring
+    # path at all, and it is handed no Registry, so it cannot observe whether
+    # any table is installed. Naming one was wrong twice over - it asserted a
+    # resource state this function has no way to see, and it sent the reader
+    # off to install something that would not change this output.
     notes.append("candidates are ranked on sequence hygiene and distance only; "
-                 "on-target efficiency is not scored (table:ontarget@doench2014 "
-                 "not installed)")
+                 "on-target efficiency is not scored for candidates, whether "
+                 "or not table:ontarget@doench2014 is installed")
     notes.append("NONE of these candidates has been checked for off-targets; "
                  "run a genome-wide search before using any of them")
     return out[:max_candidates], notes
