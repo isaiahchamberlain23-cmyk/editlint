@@ -539,3 +539,32 @@ the record reported HBG2 as merely *truncated* by a cut 14 kb past its stop
 codon, when the whole protein is in fact deleted. PRX003 and the off-target
 annotation therefore classify by **coding extent**, falling back to the record
 only for genes with no coding model.
+
+## Licence
+
+Copyright (C) 2026 Isaiah Chamberlain
+
+editlint is free software: you can redistribute it and modify it under the
+terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the licence or, at your option, any
+later version. It is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See `LICENSE` for the full text, or
+<https://www.gnu.org/licenses/>.
+
+In practice: read it, run it, fork it and modify it freely, inside a company or
+out. The obligation is reciprocal rather than restrictive. If you distribute a
+modified version, or modify it and let people use that version remotely over a
+network, section 13 requires you to offer those users your corresponding source
+under these same terms. Running the published version unmodified triggers
+nothing.
+
+Versions up to and including commit `8cab08e` were published under the MIT
+License. That grant stands for those commits and cannot be withdrawn. These
+terms apply from the commit that introduced them onward.
+
+The coefficient tables are **not** covered by this licence and never travel
+with it. They carry their own terms, and one source restricts commercial use,
+which is why `scripts/fetch_tables.py` retrieves them at runtime and why
+neither the repository nor the wheel contains them. Read
+`data/tables/README.md` before redistributing anything you have fetched.
