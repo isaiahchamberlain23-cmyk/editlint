@@ -476,6 +476,8 @@ examples/
   centromere_set.json     centromere straddling and bad-region targets
   tas_set.json            TIGR-Tas set; cross-guide off-target comparisons
   aga_template.json       fill-in-the-blanks starting point, real coordinates
+  aga_set.json            androgenetic alopecia; the only set whose spacers
+                          are real GRCh38 sequence, not illustrative
 skills/editlint/
   SKILL.md                workflow and the rules on overstatement
   reference/              input format, per-finding interpretation guidance
