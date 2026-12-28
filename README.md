@@ -107,7 +107,8 @@ is good at reading.
 
 ## What it checks that per-guide tools cannot
 
-CRISPOR, Cas-OFFinder and CHOPCHOP score one guide at a time, well. A tool
+CRISPOR, GuideScan2 and CHOPCHOP score one guide at a time, well, and
+Cas-OFFinder enumerates off-targets without scoring them at all. A tool
 scoping one guide structurally cannot see a property of a pair:
 
 - **PRX** — two concurrent breaks on one chromosome; the intervening segment is
@@ -132,6 +133,63 @@ edits" into an actual schedule by exact vertex colouring of the interference
 graph.
 
 `python -m editlint checks` lists all 32.
+
+## Prior art
+
+The off-target search is a solved problem and this does not try to redo it.
+editlint has no genome index and performs no off-target search of its own. The
+`OFF` and `XRX` checks are input-only: feed them rows from one of the tools
+below, or they report NA and name what is missing.
+
+| tool | scope | what it returns |
+| --- | --- | --- |
+| [Cas-OFFinder](https://doi.org/10.1093/bioinformatics/btu048) | one guide | enumerates sites under a mismatch and DNA/RNA bulge budget, not limited by mismatch count. No score and no ranking — pair it with CFD or MIT. |
+| [GuideScan2](https://doi.org/10.1186/s13059-025-03488-8) | one guide | trie-indexed enumeration plus a 0–1 specificity score, flexible PAM and off-target definitions, and scoring for guides outside its own database |
+| [CRISPOR](https://doi.org/10.1093/nar/gky354) | one guide, plus batch mode | ranks guides in an input sequence by off-target and on-target score; also cloning and validation primers |
+| [crisprDesign](https://doi.org/10.1038/s41467-022-34320-7) | one guide, and pairs | the broadest of these — annotation, SNP overlap, conservation, base-editor alleles, library ranking, paired design |
+| [CRISPECTOR](https://doi.org/10.1038/s41467-021-22417-4) | the whole set | pairwise translocation detection from paired treated/control NGS — after the experiment, not before |
+
+Paired design is not new either. [GuideScan](https://doi.org/10.1038/nbt.3804)
+shipped paired-gRNA design for excision in 2017 and crisprDesign has it too, so
+the n = 2 deletion case has been covered for years.
+
+What none of them does is join result sets *across* guides at design time.
+Cas-OFFinder reports guide A's three-mismatch hit at chr7:1,234,567 in one run
+and guide B's at chr7:1,234,890 in another, each a defensible pass on its own.
+Together they are two cuts 323 bp apart at a locus nobody targeted. Thirteen of
+the 32 checks here are `pair`- or `set`-scoped for that reason, and `CON` is
+further out of reach still: direct repeats between spacers in one array are a
+property of the construct rather than of the genome, so no amount of genome
+searching will turn them up.
+
+### How well founded this is
+
+Mixed, and worth saying so here rather than leaving it implied.
+
+Supporting it: editing a tandem array of seven *NRX1* genes spanning ~100 kb in
+poplar with a single guide produced large genomic dropouts, translocations and
+complex inversions, which is `PRX003` as a wet-lab result
+([Chen et al. 2023](https://doi.org/10.1089/crispr.2022.0096)). And Cas12a mice
+varying both guide number and position within four-guide arrays found
+triple-knockout fitness "largely explainable by one- and two-gene effects"
+([Hebert et al. 2025](https://doi.org/10.1038/s41551-025-01407-7)). If
+higher-order interactions largely decompose into singles and pairs, pairwise
+arithmetic is the right shape for the problem rather than a cheap substitute
+for a trained model.
+
+Against it: four Cas12a sgRNAs per gene across more than 2,000 guides in
+Drosophila were "well tolerated" and did not cause "widespread proximity
+effects" ([Port et al. 2026](https://doi.org/10.1038/s41467-026-68434-z)) — a
+different organism, and guides packed inside one gene rather than scattered
+across a genome, but genuine counter-evidence. And translocation levels depend
+on *repeated cleavage* at the target site, addressed by fusing TREX2 onto Cas9
+rather than by choosing guides differently
+([Yin et al. 2022](https://doi.org/10.1038/s41467-022-28900-w)): the largest
+known lever sits upstream of anything a design-time linter can see.
+
+So this is not a risk model and it reports no probability. It reports that a
+geometry known to produce rearrangements is present in a submitted set, shows
+the arithmetic, and leaves the judgement to the reader.
 
 ## Provenance gating
 
